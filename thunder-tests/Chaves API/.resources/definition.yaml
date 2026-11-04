@@ -1,0 +1,23 @@
+$kind: collection
+description: Baseada na Collection exportada do Thunder Client. Selecione o ambiente Chaves API - Local. As rotas protegidas herdam Bearer {{token}}. Login e o teste sem token não enviam Authorization.
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      const now = new Date();
+      const localDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+      const mysqlDateTime = function (date) {
+          const datePart = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+          const timePart = [String(date.getHours()).padStart(2, "0"), String(date.getMinutes()).padStart(2, "0"), String(date.getSeconds()).padStart(2, "0")].join(":");
+          return datePart + " " + timePart;
+      };
+      pm.environment.set("dataTeste", localDate);
+      pm.environment.set("dataHoraTeste", now.toISOString());
+      pm.environment.set("tokenValidoAte", mysqlDateTime(new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)));
+      pm.environment.set("tokenValidoAteAtualizado", mysqlDateTime(new Date(Date.now() + 730 * 24 * 60 * 60 * 1000)));
+    language: text/javascript
+auth:
+  - id: 14eda66e-0c39-4051-b8a0-efd6ff39ffca
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

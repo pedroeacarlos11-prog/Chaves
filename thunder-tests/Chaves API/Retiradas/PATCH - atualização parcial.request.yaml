@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/retiradas/{{retiradaId}}"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "devolvida",
+      "hora_devolucao": "10:15"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      if (200 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+    language: text/javascript
+order: 8000

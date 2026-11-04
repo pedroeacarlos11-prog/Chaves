@@ -12,8 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('funcionario', function (Blueprint $table) {
-            $table->string('nome')->nullable();
-            $table->string('email')->nullable()->unique();
             $table->string('cargo')->nullable();
         });
     }
@@ -24,8 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('funcionario', function (Blueprint $table) {
-            $table->dropUnique(['email']);
-            $table->dropColumn(['nome', 'email', 'cargo']);
+            $table->dropColumn('cargo');
         });
     }
 };

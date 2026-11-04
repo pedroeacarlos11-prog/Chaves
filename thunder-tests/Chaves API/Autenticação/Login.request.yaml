@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{baseUrl}}/login"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{loginEmail}}",
+      "senha": "{{loginSenha}}",
+      "device_name": "Thunder Client"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      if (200 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("login retorna token Bearer e usuário", function () {
+        const body = pm.response.json();
+        pm.expect(body.access_token).to.be.a("string").and.not.empty;
+        pm.expect(body.token_type).to.eql("Bearer");
+        pm.expect(body.usuario).to.be.an("object");
+        pm.environment.set("token", body.access_token);
+        pm.environment.set("usuarioAutenticadoId", String(body.usuario.id));
+        ["funcionarioId", "chaveId", "emprestimoId", "usuarioId", "retiradaId", "tokenUsuarioId", "logEmprestimoId"].forEach(function (key) { pm.environment.set(key, ""); });
+      });
+    language: text/javascript
+order: 1000

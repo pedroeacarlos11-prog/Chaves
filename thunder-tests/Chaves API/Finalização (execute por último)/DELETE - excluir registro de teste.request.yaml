@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/emprestimos/{{emprestimoId}}"
+method: DELETE
+headers:
+  Accept: application/json
+  Content-Type: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 204", function () { pm.response.to.have.status(204); });
+      if (204 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+    language: text/javascript
+order: 1000

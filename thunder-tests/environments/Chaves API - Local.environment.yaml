@@ -1,0 +1,42 @@
+name: Chaves API - Local
+values:
+  - key: baseUrl
+    value: 'http://chaves.test/api/v1'
+  - key: loginEmail
+    value: demo.weslley@example.test
+  - key: loginSenha
+    value: SenhaDemo123!
+  - key: token
+    value: ''
+  - key: usuarioAutenticadoId
+    value: ''
+  - key: funcionarioId
+    value: ''
+  - key: funcionarioEmail
+    value: ''
+  - key: chaveId
+    value: ''
+  - key: emprestimoId
+    value: ''
+  - key: usuarioId
+    value: ''
+  - key: usuarioEmail
+    value: ''
+  - key: usuarioSenha
+    value: SenhaTestePostman123!
+  - key: usuarioCpf
+    value: ''
+  - key: retiradaId
+    value: ''
+  - key: tokenUsuarioId
+    value: ''
+  - key: logEmprestimoId
+    value: ''
+  - key: dataTeste
+    value: ''
+  - key: dataHoraTeste
+    value: ''
+  - key: tokenValidoAte
+    value: ''
+  - key: tokenValidoAteAtualizado
+    value: ''

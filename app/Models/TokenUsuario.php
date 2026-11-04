@@ -12,26 +12,13 @@ class TokenUsuario extends Model
     /** @use HasFactory<TokenUsuarioFactory> */
     use HasFactory;
 
-    protected $connection = 'mysql_laravel';
-
     protected $table = 'token_usuario';
-
-    protected $hidden = [
-        'token',
-    ];
 
     protected $fillable = [
         'usuario_id',
         'token',
         'valido_ate',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'valido_ate' => 'datetime',
-        ];
-    }
 
     public function usuario(): BelongsTo
     {

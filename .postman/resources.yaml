@@ -1,0 +1,10 @@
+# Use this workspace to collaborate
+workspace:
+  id: af5e0eb9-9893-4171-87ae-57d719ab52b9
+
+localResources:
+  collections:
+    - ../thunder-tests/Chaves API
+  environments:
+    - ../thunder-tests/environments/chaves.postman_environment.json
+    - ../thunder-tests/environments/Chaves API - Local.environment.yaml

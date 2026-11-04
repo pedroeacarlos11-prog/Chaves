@@ -10,9 +10,7 @@ return new class extends Migration
     {
         Schema::create('emprestimo', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('funcionario_id');
             $table->foreignId('funcionario_id')->references('id')->on('funcionario')->onDelete('cascade');
-            $table->unsignedBigInteger('chave_id');
             $table->foreignId('chave_id')->references('id')->on('chave')->onDelete('cascade');
 
             $table->date('data_retirada')->nullable();

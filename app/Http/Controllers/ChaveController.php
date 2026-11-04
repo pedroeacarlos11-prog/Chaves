@@ -2,25 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\Api\V1\ChaveResource;
-use App\Http\Resources\Api\V1\SimpleItemResource;
 use App\Models\Chave;
-use Illuminate\Database\QueryException;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\Response;
 
 class ChaveController extends Controller
-{  
+{
     public function salvar_chave(Request $request)
     {
         $request->validate([
             'nome_chave' => 'required|string|max:255',
             'localizacao' => 'required|string|email|max:255|unique:usuario',
             'status' => 'required|string|',
-            
+
         ]);
 
         try {
@@ -69,7 +62,7 @@ class ChaveController extends Controller
         $request->validate([
             'id' => 'required|integer|exists:chave,id',
             'nome_chave' => 'required|string|max:255',
-            'localizacao' => 'required|string|email|max:255|unique:chave,localizacao,' . $request->id,
+            'localizacao' => 'required|string|email|max:255|unique:chave,localizacao,'.$request->id,
             'status' => 'required|string|',
         ]);
 
@@ -88,36 +81,6 @@ class ChaveController extends Controller
             } else {
                 return response()->json(['message' => 'Chave não encontrada!', 'erro' => 's'], 200);
             }
-        } catch (\Throwable $th) {
-            return response()->json(['message' => 'Erro ao alterar chave!', 'erro' => 's', 'msg_erro' => $th->getMessage()], 200);
-        }
-    }
-
-    public function deletar_chave(Request $request)
-    {
-        $request->validate([
-            'id' => 'required|integer|exists:chave,id',
-        ]);
-
-        try {
-            $chave = Chave::find($request->id);
-            $chave->delete();
-
-            return response()->json(['message' => 'Chave deletada com sucesso!', 'erro' => 'n'], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['message' => 'Erro ao deletar chave!', 'erro' => 's', 'msg_erro' => $th->getMessage()], 200);
-        }
-    }
-}
-                }
-            }
-            $chave->nome_chave = $request->nome_chave;
-            $chave->localizacao = $request->localizacao;
-            $chave->status = $request->status;
-
-            $chave->save();
-
-            return response()->json(['message' => 'Chave alterada com sucesso!', 'erro' => 'n'], 200);
         } catch (\Throwable $th) {
             return response()->json(['message' => 'Erro ao alterar chave!', 'erro' => 's', 'msg_erro' => $th->getMessage()], 200);
         }

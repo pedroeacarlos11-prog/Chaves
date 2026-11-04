@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Auth\AdminSessionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Painel\ChaveController as PainelChaveController;
@@ -8,6 +10,18 @@ use App\Http\Controllers\Painel\FuncionarioController as PainelFuncionarioContro
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\ProfilePhotoController;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/login', [AdminSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AdminSessionController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.store');
+
+    Route::middleware('admin')->group(function (): void {
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+        Route::post('/logout', [AdminSessionController::class, 'destroy'])->name('logout');
+    });
+});
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

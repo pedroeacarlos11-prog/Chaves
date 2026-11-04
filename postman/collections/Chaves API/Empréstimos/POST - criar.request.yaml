@@ -1,0 +1,37 @@
+$kind: http-request
+url: '{{baseUrl}}/emprestimos'
+method: POST
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "funcionario_id": "{{funcionarioId}}",
+      "chave_id": "{{chaveId}}",
+      "data_retirada": "{{dataTeste}}",
+      "hora_retirada": "08:30"
+    }
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", function () { pm.response.to.have.status(201); });
+      if (201 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("criação guarda ID", function () {
+        const body = pm.response.json();
+        const record = body.data || body;
+        pm.expect(record.id).to.exist;
+        pm.environment.set("emprestimoId", String(record.id));
+      });
+    language: text/javascript
+order: 3000

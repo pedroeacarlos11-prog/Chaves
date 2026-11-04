@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/tokens-usuario"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "device_name": "Thunder Client",
+      "valido_ate": "{{tokenValidoAte}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", function () { pm.response.to.have.status(201); });
+      if (201 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("criação guarda ID", function () {
+        const body = pm.response.json();
+        const record = body.token_usuario || body.data || body;
+        pm.expect(record.id).to.exist;
+        pm.environment.set("tokenUsuarioId", String(record.id));
+      });
+    language: text/javascript
+order: 3000

@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{baseUrl}}/usuarios/99999999'
+method: GET
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 404", function () { pm.response.to.have.status(404); });
+      if (404 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("404 contém mensagem JSON", function () { pm.expect(pm.response.json().message).to.be.a("string"); });
+    language: text/javascript
+order: 6000

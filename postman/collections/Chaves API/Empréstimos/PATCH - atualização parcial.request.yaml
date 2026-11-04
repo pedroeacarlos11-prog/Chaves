@@ -1,0 +1,30 @@
+$kind: http-request
+url: '{{baseUrl}}/emprestimos/{{emprestimoId}}'
+method: PATCH
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "Devolvido",
+      "data_devolucao": "{{dataTeste}}",
+      "hora_devolucao": "10:15"
+    }
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      if (200 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+    language: text/javascript
+order: 10000

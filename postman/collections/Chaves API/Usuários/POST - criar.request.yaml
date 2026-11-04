@@ -1,0 +1,44 @@
+$kind: http-request
+url: '{{baseUrl}}/usuarios'
+method: POST
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nome": "Usuário de teste Thunder",
+      "email": "{{usuarioEmail}}",
+      "senha": "{{usuarioSenha}}",
+      "cpf": "{{usuarioCpf}}",
+      "data_nascimento": "2000-01-01"
+    }
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: beforeRequest
+    code: |-
+      const runId = Date.now();
+      pm.environment.set("usuarioEmail", "usuario.postman." + runId + "@example.test");
+      pm.environment.set("usuarioCpf", String(10000000000 + Math.floor(Math.random() * 89999999999)));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", function () { pm.response.to.have.status(201); });
+      if (201 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("criação guarda ID", function () {
+        const body = pm.response.json();
+        const record = body.data || body;
+        pm.expect(record.id).to.exist;
+        pm.environment.set("usuarioId", String(record.id));
+      });
+    language: text/javascript
+order: 3000

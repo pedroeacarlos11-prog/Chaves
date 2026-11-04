@@ -80,3 +80,6 @@ Route::apiResource('logs-emprestimos', LogEmprestimoController::class)->paramete
 Route::get('ver_usuario', [UsuarioController::class, 'ver_usuario']);
 
 Route::get('emprestimo/{id}', [EmprestimoController::class, 'ver_emprestimo'])->name('emprestimos.show');
+
+Route::post('/login',[UsuarioController::class,'login']);
+Route::post('/logout', [UsuarioController::class, 'logout']);

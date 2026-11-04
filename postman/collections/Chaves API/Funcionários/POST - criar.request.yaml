@@ -1,0 +1,39 @@
+$kind: http-request
+url: '{{baseUrl}}/funcionarios'
+method: POST
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nome": "Funcionário de teste Thunder",
+      "email": "{{funcionarioEmail}}",
+      "cargo": "Teste"
+    }
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set("funcionarioEmail", "funcionario.postman." + Date.now() + "@example.test");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", function () { pm.response.to.have.status(201); });
+      if (201 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("criação guarda ID", function () {
+        const body = pm.response.json();
+        const record = body.data || body;
+        pm.expect(record.id).to.exist;
+        pm.environment.set("funcionarioId", String(record.id));
+      });
+    language: text/javascript
+order: 3000

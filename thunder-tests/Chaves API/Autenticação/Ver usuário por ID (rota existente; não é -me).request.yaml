@@ -1,0 +1,13 @@
+$kind: http-request
+name: Ver usuário por ID (rota existente; não é /me)
+url: "{{baseUrl}}/ver_usuario?id={{usuarioAutenticadoId}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      pm.test("retorna o usuário solicitado sem senha", function () { const body = pm.response.json(); pm.expect(body.usuario).to.be.an("object"); pm.expect(body.usuario.id).to.eql(Number(pm.environment.get("usuarioAutenticadoId"))); pm.expect(body.usuario).not.to.have.property("senha"); });
+    language: text/javascript
+order: 3000

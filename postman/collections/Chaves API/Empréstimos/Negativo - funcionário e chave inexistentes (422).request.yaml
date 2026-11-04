@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{baseUrl}}/emprestimos'
+method: POST
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "funcionario_id": 99999999,
+      "chave_id": 99999999,
+      "data_retirada": "{{dataTeste}}",
+      "hora_retirada": "08:30"
+    }
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 422", function () { pm.response.to.have.status(422); });
+      if (422 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("erro de validação tem JSON errors", function () { const body = pm.response.json(); pm.expect(body.message).to.be.a("string"); pm.expect(body.errors).to.be.an("object"); });
+    language: text/javascript
+order: 9000

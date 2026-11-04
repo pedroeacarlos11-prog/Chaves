@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{baseUrl}}/logout'
+method: POST
+headers:
+  - key: Accept
+    value: application/json
+  - key: Content-Type
+    value: application/json
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{token}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 204", function () { pm.response.to.have.status(204); });
+      if (204 !== 204) {
+        pm.test("resposta JSON válida", function () { pm.expect(pm.response.json()).to.be.an("object"); });
+      }
+      pm.test("logout esvazia resposta e limpa token", function () { pm.expect(pm.response.text()).to.eql(""); pm.environment.unset("token"); });
+    language: text/javascript
+order: 4000
