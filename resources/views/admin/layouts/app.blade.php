@@ -46,10 +46,11 @@
                 <div>
                     <div class="small text-uppercase text-white-50 fw-semibold mb-2">Administração</div>
                     <nav class="nav nav-pills flex-column gap-1" aria-label="Navegação administrativa">
-                        <a class="nav-link active d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}" aria-current="page">
-                            <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
-                            <span>Visão geral</span>
-                        </a>
+                        <a class="nav-link active d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}#usuarios"><i class="bi bi-people" aria-hidden="true"></i><span>Usuários</span></a>
+                        <a class="nav-link text-white d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}#funcionarios"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Funcionários</span></a>
+                        <a class="nav-link text-white d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}#chaves"><i class="bi bi-key" aria-hidden="true"></i><span>Chaves</span></a>
+                        <a class="nav-link text-white d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}#emprestimos"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Empréstimos</span></a>
+                        <a class="nav-link text-white d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}#historico"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Histórico</span></a>
                     </nav>
                 </div>
 
@@ -92,6 +93,16 @@
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         {{ session('error') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                @endif
+                @if ($errors->any())
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Confira os campos informados.</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach ($errors->all() as $message)
+                                <li>{{ $message }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
                 @yield('content')

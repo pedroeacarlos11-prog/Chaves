@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Usuario extends Authenticatable
@@ -15,5 +14,10 @@ class Usuario extends Authenticatable
         'senha',
         'cpf',
         'data_nascimento',
+        'imagem',
+    ];
+
+    protected $hidden = [
+        'senha',
     ];
 }

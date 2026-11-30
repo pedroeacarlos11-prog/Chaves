@@ -1,103 +1,212 @@
-(() => {
+
+$(document).ready(function () {
+
     const resourceTitles = {
-        funcionario: { create: 'Novo funcionário', edit: 'Editar funcionário' },
-        chave: { create: 'Nova chave', edit: 'Editar chave' },
-        emprestimo: { create: 'Novo empréstimo', edit: 'Editar empréstimo' },
+        funcionario: {
+            create: 'Novo funcionário',
+            edit: 'Editar funcionário'
+        },
+        chave: {
+            create: 'Nova chave',
+            edit: 'Editar chave'
+        },
+        emprestimo: {
+            create: 'Novo empréstimo',
+            edit: 'Editar empréstimo'
+        }
     };
+
     const resourceDetailFields = {
-        funcionario: [['Nome', 'nome'], ['E-mail', 'email'], ['Cargo', 'cargo']],
-        chave: [['Identificação', 'nomeChave'], ['Localização', 'localizacao'], ['Situação', 'status']],
-        emprestimo: [['Funcionário', 'funcionario'], ['Chave', 'chave'], ['Retirada', 'retirada'], ['Devolução', 'devolucao'], ['Situação', 'status']],
+        funcionario: [
+            ['Nome', 'nome'],
+            ['E-mail', 'email'],
+            ['Cargo', 'cargo']
+        ],
+        chave: [
+            ['Identificação', 'nomeChave'],
+            ['Localização', 'localizacao'],
+            ['Situação', 'status']
+        ],
+        emprestimo: [
+            ['Funcionário', 'funcionario'],
+            ['Chave', 'chave'],
+            ['Retirada', 'retirada'],
+            ['Devolução', 'devolucao'],
+            ['Situação', 'status']
+        ]
     };
 
     function setResourceForm(resource, button, isEditing) {
-        const form = document.querySelector(`[data-resource-form="${resource}"]`);
 
-        if (!form) return;
+        const form = $(`[data-resource-form="${resource}"]`);
 
-        form.reset();
-        form.action = isEditing ? button.dataset.updateUrl : form.dataset.storeUrl;
+        if (!form.length) return;
 
-        const methodOverride = form.querySelector('[data-method-override]');
-        if (methodOverride) methodOverride.value = isEditing ? 'PUT' : '';
+        form[0].reset();
 
-        form.querySelectorAll('[data-edit-only] input, [data-edit-only] select').forEach((field) => {
-            field.disabled = !isEditing;
-        });
+        form.attr(
+            'action',
+            isEditing
+                ? $(button).data('update-url')
+                : form.data('store-url')
+        );
 
-        form.querySelectorAll('[data-edit-field]').forEach((field) => {
-            if (!isEditing) return;
+        const methodOverride = form.find('[data-method-override]');
 
-            const datasetKey = field.name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
-            field.value = button.dataset[datasetKey] ?? '';
-        });
-
-        const title = document.querySelector(`[data-resource-title="${resource}"]`);
-        if (title) title.textContent = resourceTitles[resource][isEditing ? 'edit' : 'create'];
-    }
-
-    document.addEventListener('click', (event) => {
-        if (!(event.target instanceof Element)) return;
-
-        const createButton = event.target.closest('[data-create-resource]');
-        if (createButton) {
-            setResourceForm(createButton.dataset.createResource, createButton, false);
+        if (methodOverride.length) {
+            methodOverride.val(isEditing ? 'PUT' : '');
         }
 
-        const viewButton = event.target.closest('[data-view-resource]');
-        if (viewButton) {
-            const resource = viewButton.dataset.viewResource;
-            const title = document.getElementById('modalDetalhesTitulo');
-            const details = document.getElementById('detalhesRecurso');
+        form.find('[data-edit-only] input, [data-edit-only] select')
+            .prop('disabled', !isEditing);
 
-            if (title && details) {
-                title.textContent = viewButton.dataset.detailTitle || 'Detalhes do registro';
-                details.replaceChildren();
+        form.find('[data-edit-field]').each(function () {
 
-                (resourceDetailFields[resource] || []).forEach(([label, key]) => {
-                    const term = document.createElement('dt');
-                    const description = document.createElement('dd');
+            if (!isEditing) return;
 
-                    term.className = 'col-sm-4 text-body-secondary';
-                    term.textContent = label;
-                    description.className = 'col-sm-8';
-                    description.textContent = viewButton.dataset[`detail${key.charAt(0).toUpperCase()}${key.slice(1)}`] || '—';
+            const field = $(this);
+
+            const datasetKey = field.attr('name')
+                .replace(/_([a-z])/g, function (_, letter) {
+                    return letter.toUpperCase();
+                });
+
+            field.val($(button).data(datasetKey) ?? '');
+
+        });
+
+        const title = $(`[data-resource-title="${resource}"]`);
+
+        if (title.length) {
+            title.text(
+                resourceTitles[resource][isEditing ? 'edit' : 'create']
+            );
+        }
+    }
+
+    $(document).on('click', function (event) {
+
+        const target = $(event.target);
+
+        const createButton = target.closest('[data-create-resource]');
+
+        if (createButton.length) {
+
+            setResourceForm(
+                createButton.data('create-resource'),
+                createButton[0],
+                false
+            );
+        }
+
+        const viewButton = target.closest('[data-view-resource]');
+
+        if (viewButton.length) {
+
+            const resource = viewButton.data('view-resource');
+
+            const title = $('#modalDetalhesTitulo');
+            const details = $('#detalhesRecurso');
+
+            if (title.length && details.length) {
+
+                title.text(
+                    viewButton.data('detail-title') ||
+                    'Detalhes do registro'
+                );
+
+                details.empty();
+
+                (resourceDetailFields[resource] || []).forEach(function ([label, key]) {
+
+                    const term = $('<dt>')
+                        .addClass('col-sm-4 text-body-secondary')
+                        .text(label);
+
+                    const description = $('<dd>')
+                        .addClass('col-sm-8')
+                        .text(
+                            viewButton.data(
+                                'detail' +
+                                key.charAt(0).toUpperCase() +
+                                key.slice(1)
+                            ) || '—'
+                        );
+
                     details.append(term, description);
+
                 });
             }
         }
 
-        const editButton = event.target.closest('[data-edit-resource]');
-        if (editButton) {
-            setResourceForm(editButton.dataset.editResource, editButton, true);
+        // Editar registro
+        const editButton = target.closest('[data-edit-resource]');
+
+        if (editButton.length) {
+
+            setResourceForm(
+                editButton.data('edit-resource'),
+                editButton[0],
+                true
+            );
         }
 
-        const deleteButton = event.target.closest('[data-delete-form]');
-        if (deleteButton) {
-            const message = document.getElementById('mensagemConfirmacao');
-            const confirmButton = document.getElementById('confirmarExclusao');
+        const deleteButton = target.closest('[data-delete-form]');
 
-            if (message) message.textContent = deleteButton.dataset.confirmMessage || 'Deseja excluir este registro?';
-            if (confirmButton) confirmButton.dataset.formId = deleteButton.dataset.deleteForm;
+        if (deleteButton.length) {
+
+            const message = $('#mensagemConfirmacao');
+            const confirmButton = $('#confirmarExclusao');
+
+            if (message.length) {
+                message.text(
+                    deleteButton.data('confirm-message') ||
+                    'Deseja excluir este registro?'
+                );
+            }
+
+            if (confirmButton.length) {
+                confirmButton.data(
+                    'form-id',
+                    deleteButton.data('delete-form')
+                );
+            }
         }
+
     });
 
-    document.getElementById('confirmarExclusao')?.addEventListener('click', (event) => {
-        const formId = event.currentTarget.dataset.formId;
-        const form = formId ? document.querySelector(formId) : null;
+    $('#confirmarExclusao').on('click', function () {
 
-        if (form instanceof HTMLFormElement) form.requestSubmit();
+        const formId = $(this).data('form-id');
+
+        const form = formId ? $(formId) : $();
+
+        if (form.length && form[0] instanceof HTMLFormElement) {
+            form[0].requestSubmit();
+        }
+
     });
 
-    const profilePhotoInput = document.getElementById('profilePhotoInput');
-    profilePhotoInput?.addEventListener('change', () => {
-        if (profilePhotoInput.files?.length) profilePhotoInput.form?.requestSubmit();
+    $('#profilePhotoInput').on('change', function () {
+
+        if (this.files && this.files.length) {
+            $(this).closest('form')[0]?.requestSubmit();
+        }
+
     });
 
-    const modalId = document.querySelector('[data-open-modal]')?.dataset.openModal;
-    const modalElement = modalId ? document.getElementById(modalId) : null;
+    const modalId = $('[data-open-modal]').first().data('open-modal');
 
-    if (modalElement && window.bootstrap) {
-        window.bootstrap.Modal.getOrCreateInstance(modalElement).show();
+    if (modalId && window.bootstrap) {
+
+        const modalElement = document.getElementById(modalId);
+
+        if (modalElement) {
+
+            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+            modal.show();
+        }
     }
-})();
+
+});

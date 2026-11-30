@@ -7,6 +7,7 @@ use App\Models\Emprestimo;
 use App\Models\Funcionario;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -41,6 +42,7 @@ class PainelController extends Controller
         $viewData = [
             'page' => $page,
             'stats' => $stats,
+            'currentUser' => $request->attributes->get('usuario') ?? Auth::guard('web')->user(),
         ];
 
         if ($page === 'inicio') {

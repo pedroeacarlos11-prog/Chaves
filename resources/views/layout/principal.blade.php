@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#171717">
     <title>@yield('title', 'Controle de Chaves | SENAI')</title>
-    <link rel="icon" type="chave.png" href="{{ asset('chave.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('chave.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('painel.css') . '?v=' . filemtime(public_path('painel.css')) }}">
@@ -13,6 +13,9 @@
 <body>
     @php
         $page = $page ?? 'inicio';
+        $currentUserName = $currentUser->nome ?? $currentUser->name ?? 'Usuário';
+        $currentUserEmail = $currentUser->email ?? '';
+        $profilePhotoPath = $currentUser->imagem ?? $currentUser->profile_photo_path ?? null;
         $titles = [
             'inicio' => 'Painel de Controle',
             'agenda' => 'Agenda de Retirada',
@@ -59,7 +62,7 @@
                 <div class="topbar-account">
                     <div class="dropdown">
                         <button class="notification-button btn" id="notificacoesDropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Abrir notificações">
-                                <i class="bi bi-bell"></i>@if ($stats['emprestimos_atrasados'] > 0)<span class="notification-dot"></span>@endif
+                            <i class="bi bi-bell"></i>@if ($stats['emprestimos_atrasados'] > 0)<span class="notification-dot"></span>@endif
                         </button>
                         <div class="dropdown-menu dropdown-menu-end p-3 shadow" aria-labelledby="notificacoesDropdown">
                             <div class="dropdown-header d-flex justify-content-between align-items-center px-0">
@@ -73,20 +76,14 @@
                     </div>
                     <div class="dropdown">
                         <button class="btn d-flex align-items-center gap-3 p-0 border-0 bg-transparent text-start" id="perfilDropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Abrir opções do perfil">
-                            @if (auth()->user()->profile_photo_path)
-                                <img class="avatar object-fit-cover" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url(auth()->user()->profile_photo_path) }}" alt="Foto de {{ auth()->user()->name }}">
+                            @if ($profilePhotoPath)
+                                <img class="avatar object-fit-cover" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($profilePhotoPath) }}" alt="Foto de {{ $currentUserName }}">
                             @else
-                                <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                                <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($currentUserName, 0, 1)) }}</span>
                             @endif
-                            <span class="account-copy"><strong>{{ auth()->user()->name }}</strong><span>{{ auth()->user()->email }}</span></span>
+                            <span class="account-copy"><strong>{{ $currentUserName }}</strong><span>{{ $currentUserEmail }}</span></span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="perfilDropdown">
-                            <form id="profilePhotoForm" method="POST" action="{{ route('profile.photo.update') }}" enctype="multipart/form-data">
-                                @csrf
-                                <input class="visually-hidden" type="file" id="profilePhotoInput" name="foto" accept="image/jpeg,image/png,image/webp">
-                                <label class="dropdown-item d-flex align-items-center gap-2" for="profilePhotoInput"><i class="bi bi-camera"></i>Alterar foto</label>
-                            </form>
-                            <div class="dropdown-divider"></div>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button class="dropdown-item d-flex align-items-center gap-2 text-danger" type="submit"><i class="bi bi-box-arrow-right"></i>Sair</button>

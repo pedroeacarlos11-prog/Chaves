@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\TokenUsuario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,11 +37,24 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
+
+        $usuarioId = $request->cookie('usuario_id');
+        $token = $request->cookie('token');
+
+        if ($usuarioId && $token) {
+            TokenUsuario::query()
+                ->where('usuario_id', $usuarioId)
+                ->where('token', $token)
+                ->delete();
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()
+            ->route('login')
+            ->withCookie(cookie()->forget('usuario_id'))
+            ->withCookie(cookie()->forget('token'));
     }
 }

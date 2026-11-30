@@ -82,9 +82,13 @@
                                 <td>{{ $funcionario->cargo ?: '—' }}</td>
                                 <td class="text-end text-nowrap">
                                     <button class="icon-button" type="button" aria-label="Ver {{ $funcionario->nome }}" data-view-resource="funcionario" data-detail-title="{{ $funcionario->nome }}" data-detail-nome="{{ $funcionario->nome }}" data-detail-email="{{ $funcionario->email }}" data-detail-cargo="{{ $funcionario->cargo ?: '—' }}" data-bs-toggle="modal" data-bs-target="#modalDetalhes"><i class="bi bi-eye"></i></button>
-                                    <button class="icon-button" type="button" aria-label="Editar {{ $funcionario->nome }}" data-edit-resource="funcionario" data-id="{{ $funcionario->id }}" data-update-url="{{ route('painel.funcionarios.update', $funcionario) }}" data-nome="{{ $funcionario->nome }}" data-email="{{ $funcionario->email }}" data-cargo="{{ $funcionario->cargo }}" data-bs-toggle="modal" data-bs-target="#modalFuncionario"><i class="bi bi-pencil"></i></button>
+                                    @if (auth('admin')->check())
+                                    <button class="icon-button" type="button" aria-label="Editar {{ $funcionario->nome }}" data-edit-resource="funcionario" data-id="{{ $funcionario->id }}" data-update-url="{{ route('admin.funcionarios.update', $funcionario) }}" data-nome="{{ $funcionario->nome }}" data-email="{{ $funcionario->email }}" data-cargo="{{ $funcionario->cargo }}" data-bs-toggle="modal" data-bs-target="#modalFuncionario"><i class="bi bi-pencil"></i></button>
+                                    @endif
+                                    @if (auth('admin')->check())
                                     <button class="icon-button" type="button" aria-label="Excluir {{ $funcionario->nome }}" data-delete-form="#excluirFuncionario{{ $funcionario->id }}" data-confirm-message="Excluir o cadastro de {{ $funcionario->nome }}?" data-bs-toggle="modal" data-bs-target="#modalConfirmacao"><i class="bi bi-trash"></i></button>
-                                    <form id="excluirFuncionario{{ $funcionario->id }}" class="d-none" method="POST" action="{{ route('painel.funcionarios.destroy', $funcionario) }}">@csrf @method('DELETE')</form>
+                                    <form id="excluirFuncionario{{ $funcionario->id }}" class="d-none" method="POST" action="{{ route('admin.funcionarios.destroy', $funcionario) }}">@csrf @method('DELETE')</form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -98,7 +102,9 @@
     @elseif ($page === 'chaves')
         <section class="page-intro">
             <div><span class="eyebrow">PATRIMÔNIO</span><h2>Chaves</h2><p>Consulte a localização e a disponibilidade das chaves cadastradas.</p></div>
+                                    @if (auth('admin')->check())
             <button class="btn btn-senai" type="button" data-create-resource="chave" data-bs-toggle="modal" data-bs-target="#modalChave"><i class="bi bi-plus-lg me-2"></i>Nova chave</button>
+                                    @endif
         </section>
 
         <section class="content-panel">
@@ -124,9 +130,13 @@
                                 <td><span class="status-pill {{ $chave->status === 'Disponível' ? 'status-active' : ($chave->status === 'Emprestada' ? 'status-pending' : 'status-inactive') }}"><span></span>{{ $chave->status }}</span></td>
                                 <td class="text-end text-nowrap">
                                     <button class="icon-button" type="button" aria-label="Ver {{ $chave->nome_chave }}" data-view-resource="chave" data-detail-title="{{ $chave->nome_chave }}" data-detail-nome-chave="{{ $chave->nome_chave }}" data-detail-localizacao="{{ $chave->localizacao ?: '—' }}" data-detail-status="{{ $chave->status }}" data-bs-toggle="modal" data-bs-target="#modalDetalhes"><i class="bi bi-eye"></i></button>
-                                    <button class="icon-button" type="button" aria-label="Editar {{ $chave->nome_chave }}" data-edit-resource="chave" data-id="{{ $chave->id }}" data-update-url="{{ route('painel.chaves.update', $chave) }}" data-nome-chave="{{ $chave->nome_chave }}" data-localizacao="{{ $chave->localizacao }}" data-status="{{ $chave->status }}" data-bs-toggle="modal" data-bs-target="#modalChave"><i class="bi bi-pencil"></i></button>
+                                    @if (auth('admin')->check())
+                                    <button class="icon-button" type="button" aria-label="Editar {{ $chave->nome_chave }}" data-edit-resource="chave" data-id="{{ $chave->id }}" data-update-url="{{ route('admin.chaves.update', $chave) }}" data-nome-chave="{{ $chave->nome_chave }}" data-localizacao="{{ $chave->localizacao }}" data-status="{{ $chave->status }}" data-bs-toggle="modal" data-bs-target="#modalChave"><i class="bi bi-pencil"></i></button>
+                                    @endif
+                                    @if (auth('admin')->check())
                                     <button class="icon-button" type="button" aria-label="Excluir {{ $chave->nome_chave }}" data-delete-form="#excluirChave{{ $chave->id }}" data-confirm-message="Excluir o cadastro de {{ $chave->nome_chave }}?" data-bs-toggle="modal" data-bs-target="#modalConfirmacao"><i class="bi bi-trash"></i></button>
-                                    <form id="excluirChave{{ $chave->id }}" class="d-none" method="POST" action="{{ route('painel.chaves.destroy', $chave) }}">@csrf @method('DELETE')</form>
+                                    <form id="excluirChave{{ $chave->id }}" class="d-none" method="POST" action="{{ route('admin.chaves.destroy', $chave) }}">@csrf @method('DELETE')</form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -140,7 +150,9 @@
     @else
         <section class="page-intro">
             <div><span class="eyebrow">{{ $page === 'agenda' ? 'RETIRADAS REGISTRADAS' : 'MOVIMENTAÇÕES' }}</span><h2>{{ $page === 'agenda' ? 'Agenda de retiradas' : 'Empréstimos de chaves' }}</h2><p>{{ $page === 'agenda' ? 'Acompanhe as retiradas pela data registrada no sistema.' : 'Registre empréstimos e atualize as devoluções.' }}</p></div>
+                                    @if (auth('admin')->check())
             <button class="btn btn-senai" type="button" data-create-resource="emprestimo" data-bs-toggle="modal" data-bs-target="#modalEmprestimo"><i class="bi bi-plus-lg me-2"></i>Novo empréstimo</button>
+                                    @endif
         </section>
 
         <section class="stat-grid mb-4">
@@ -174,9 +186,13 @@
                                 <td><span class="status-pill {{ $emprestimo->status === 'Devolvido' ? 'status-returned' : ($emprestimo->status === 'Atrasado' ? 'status-pending' : 'status-active') }}"><span></span>{{ $emprestimo->status }}</span></td>
                                 <td class="text-end text-nowrap">
                                     <button class="icon-button" type="button" aria-label="Ver empréstimo {{ $emprestimo->id }}" data-view-resource="emprestimo" data-detail-title="Empréstimo #{{ $emprestimo->id }}" data-detail-funcionario="{{ $emprestimo->funcionario?->nome ?? 'Funcionário removido' }}" data-detail-chave="{{ $emprestimo->chave?->nome_chave ?? 'Chave removida' }}" data-detail-retirada="{{ $emprestimo->data_retirada ? \Illuminate\Support\Carbon::parse($emprestimo->data_retirada)->format('d/m/Y') : '—' }} · {{ $emprestimo->hora_retirada ? substr((string) $emprestimo->hora_retirada, 0, 5) : '—' }}" data-detail-devolucao="{{ $emprestimo->data_devolucao ? \Illuminate\Support\Carbon::parse($emprestimo->data_devolucao)->format('d/m/Y') : '—' }} · {{ $emprestimo->hora_devolucao ? substr((string) $emprestimo->hora_devolucao, 0, 5) : '—' }}" data-detail-status="{{ $emprestimo->status }}" data-bs-toggle="modal" data-bs-target="#modalDetalhes"><i class="bi bi-eye"></i></button>
-                                    <button class="icon-button" type="button" aria-label="Editar empréstimo {{ $emprestimo->id }}" data-edit-resource="emprestimo" data-id="{{ $emprestimo->id }}" data-update-url="{{ route('painel.emprestimos.update', $emprestimo) }}" data-funcionario-id="{{ $emprestimo->funcionario_id }}" data-chave-id="{{ $emprestimo->chave_id }}" data-data-retirada="{{ $emprestimo->data_retirada }}" data-hora-retirada="{{ $emprestimo->hora_retirada ? substr((string) $emprestimo->hora_retirada, 0, 5) : '' }}" data-data-devolucao="{{ $emprestimo->data_devolucao }}" data-hora-devolucao="{{ $emprestimo->hora_devolucao ? substr((string) $emprestimo->hora_devolucao, 0, 5) : '' }}" data-status="{{ $emprestimo->status }}" data-bs-toggle="modal" data-bs-target="#modalEmprestimo"><i class="bi bi-pencil"></i></button>
+                                    @if (auth('admin')->check())
+                                    <button class="icon-button" type="button" aria-label="Editar empréstimo {{ $emprestimo->id }}" data-edit-resource="emprestimo" data-id="{{ $emprestimo->id }}" data-update-url="{{ route('admin.emprestimos.update', $emprestimo) }}" data-funcionario-id="{{ $emprestimo->funcionario_id }}" data-chave-id="{{ $emprestimo->chave_id }}" data-data-retirada="{{ $emprestimo->data_retirada }}" data-hora-retirada="{{ $emprestimo->hora_retirada ? substr((string) $emprestimo->hora_retirada, 0, 5) : '' }}" data-data-devolucao="{{ $emprestimo->data_devolucao }}" data-hora-devolucao="{{ $emprestimo->hora_devolucao ? substr((string) $emprestimo->hora_devolucao, 0, 5) : '' }}" data-status="{{ $emprestimo->status }}" data-bs-toggle="modal" data-bs-target="#modalEmprestimo"><i class="bi bi-pencil"></i></button>
+                                    @endif
+                                    @if (auth('admin')->check())
                                     <button class="icon-button" type="button" aria-label="Excluir empréstimo {{ $emprestimo->id }}" data-delete-form="#excluirEmprestimo{{ $emprestimo->id }}" data-confirm-message="Excluir o empréstimo da chave {{ $emprestimo->chave?->nome_chave ?? '' }}?" data-bs-toggle="modal" data-bs-target="#modalConfirmacao"><i class="bi bi-trash"></i></button>
-                                    <form id="excluirEmprestimo{{ $emprestimo->id }}" class="d-none" method="POST" action="{{ route('painel.emprestimos.destroy', $emprestimo) }}">@csrf @method('DELETE')</form>
+                                    <form id="excluirEmprestimo{{ $emprestimo->id }}" class="d-none" method="POST" action="{{ route('admin.emprestimos.destroy', $emprestimo) }}">@csrf @method('DELETE')</form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -189,12 +205,13 @@
         </section>
     @endif
 
+    @if (auth('admin')->check())
     @if ($page === 'funcionarios')
         <div class="modal fade" id="modalFuncionario" tabindex="-1" aria-labelledby="modalFuncionarioTitulo" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
                 <div class="modal-header"><h2 class="modal-title" id="modalFuncionarioTitulo" data-resource-title="funcionario">Novo funcionário</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
                 <div class="modal-body">
-                    <form method="POST" action="{{ route('painel.funcionarios.store') }}" data-resource-form="funcionario" data-store-url="{{ route('painel.funcionarios.store') }}">
+                    <form method="POST" action="{{ route('admin.funcionarios.store') }}" data-resource-form="funcionario" data-store-url="{{ route('admin.funcionarios.store') }}">
                         @csrf<input type="hidden" name="_method" value="" data-method-override>
                         <div class="mb-3"><label class="form-label" for="funcionarioNome">Nome</label><input class="form-control" id="funcionarioNome" name="nome" data-edit-field value="{{ old('nome') }}" maxlength="255" required></div>
                         <div class="mb-3"><label class="form-label" for="funcionarioEmail">E-mail</label><input class="form-control" type="email" id="funcionarioEmail" name="email" data-edit-field value="{{ old('email') }}" maxlength="255" required></div>
@@ -209,7 +226,7 @@
             <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
                 <div class="modal-header"><h2 class="modal-title" id="modalChaveTitulo" data-resource-title="chave">Nova chave</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
                 <div class="modal-body">
-                    <form method="POST" action="{{ route('painel.chaves.store') }}" data-resource-form="chave" data-store-url="{{ route('painel.chaves.store') }}">
+                    <form method="POST" action="{{ route('admin.chaves.store') }}" data-resource-form="chave" data-store-url="{{ route('admin.chaves.store') }}">
                         @csrf<input type="hidden" name="_method" value="" data-method-override>
                         <div class="mb-3"><label class="form-label" for="chaveNome">Identificação</label><input class="form-control" id="chaveNome" name="nome_chave" data-edit-field value="{{ old('nome_chave') }}" maxlength="100" required></div>
                         <div class="mb-3"><label class="form-label" for="chaveLocalizacao">Localização <span class="text-body-secondary">(opcional)</span></label><input class="form-control" id="chaveLocalizacao" name="localizacao" data-edit-field value="{{ old('localizacao') }}" maxlength="100"></div>
@@ -224,7 +241,7 @@
             <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
                 <div class="modal-header"><h2 class="modal-title" id="modalEmprestimoTitulo" data-resource-title="emprestimo">Novo empréstimo</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
                 <div class="modal-body">
-                    <form method="POST" action="{{ route('painel.emprestimos.store') }}" data-resource-form="emprestimo" data-store-url="{{ route('painel.emprestimos.store') }}">
+                    <form method="POST" action="{{ route('admin.emprestimos.store') }}" data-resource-form="emprestimo" data-store-url="{{ route('admin.emprestimos.store') }}">
                         @csrf<input type="hidden" name="_method" value="" data-method-override>
                         <div class="mb-3"><label class="form-label" for="emprestimoFuncionario">Funcionário</label><select class="form-select" id="emprestimoFuncionario" name="funcionario_id" data-edit-field required><option value="">Selecione um funcionário</option>@foreach ($funcionarioOptions as $funcionarioOption)<option value="{{ $funcionarioOption->id }}" @selected(old('funcionario_id') == $funcionarioOption->id)>{{ $funcionarioOption->nome }}</option>@endforeach</select></div>
                         <div class="mb-3"><label class="form-label" for="emprestimoChave">Chave</label><select class="form-select" id="emprestimoChave" name="chave_id" data-edit-field required><option value="">Selecione uma chave</option>@foreach ($chaveOptions as $chaveOption)<option value="{{ $chaveOption->id }}" @selected(old('chave_id') == $chaveOption->id)>{{ $chaveOption->nome_chave }} · {{ $chaveOption->localizacao ?: 'Sem localização' }} ({{ $chaveOption->status }})</option>@endforeach</select></div>
@@ -236,6 +253,7 @@
                 </div>
             </div></div>
         </div>
+    @endif
     @endif
 
     <div class="modal fade" id="modalDetalhes" tabindex="-1" aria-labelledby="modalDetalhesTitulo" aria-hidden="true">

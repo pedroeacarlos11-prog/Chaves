@@ -18,7 +18,10 @@ class FuncionarioResource extends JsonResource
             'id' => $this->id,
             'nome' => $this->nome,
             'email' => $this->email,
-            'cargo' => $this->cargo,
+            'senha' => $this->senha,
+            'cpf' => $this->cpf,
+            'data_de_nascimento' => $this->data_de_nascimento,
+            'usuario' => $this->usuario,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

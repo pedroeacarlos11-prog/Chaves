@@ -13,10 +13,6 @@ class AdminSessionController extends Controller
 {
     public function create(): View|RedirectResponse
     {
-        if (Auth::guard('admin')->check()) {
-            return redirect()->route('admin.dashboard');
-        }
-
         return view('admin.auth.login');
     }
 
@@ -36,7 +32,7 @@ class AdminSessionController extends Controller
         $request->session()->regenerate();
 
         return redirect()
-            ->intended(route('admin.dashboard'))
+            ->route('admin.dashboard')
             ->with('status', 'Login administrativo realizado com sucesso.');
     }
 

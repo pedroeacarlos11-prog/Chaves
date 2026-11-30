@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\Admin;
 use App\Models\Emprestimo;
 use App\Models\Funcionario;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
