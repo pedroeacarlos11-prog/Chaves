@@ -23,6 +23,7 @@ class Emprestimo extends Model
         'data_devolucao',
         'hora_devolucao',
         'status',
+        'imagem',
     ];
 
     public function funcionario(): BelongsTo

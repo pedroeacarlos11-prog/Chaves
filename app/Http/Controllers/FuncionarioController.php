@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Funcionario;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class FuncionarioController extends Controller
 {
@@ -161,10 +163,24 @@ class FuncionarioController extends Controller
         }
     }
 
-    public function cadastro_funcionario_html(Request $request)
+    public function cadastro_funcionario_html(): View
     {
-        $usuarios = Usuario::all();
+        $usuarios = Usuario::query()->orderBy('nome')->get(['id', 'nome', 'email']);
 
-        return view('cadastro_funcionario')->with('usuarios', $usuarios);
+        return view('cadastro_funcionario', [
+            'admin' => Auth::guard('admin')->user(),
+            'usuarios' => $usuarios,
+        ]);
+    }
+
+    public function editar_funcionario(int $id): View
+    {
+        $funcionario = Funcionario::query()->findOrFail($id);
+        $usuarios = Usuario::query()->orderBy('nome')->get(['id', 'nome', 'email']);
+
+        return view('cadastro_usuario', [
+            'funcionario' => $funcionario,
+            'usuarios' => $usuarios,
+        ]);
     }
 }

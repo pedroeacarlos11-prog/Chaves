@@ -1,212 +1,337 @@
-
 $(document).ready(function () {
-
-    const resourceTitles = {
+    let titulosDosRecursos = {
         funcionario: {
-            create: 'Novo funcionário',
-            edit: 'Editar funcionário'
+            criar: 'Novo funcionário',
+            editar: 'Editar funcionário',
         },
         chave: {
-            create: 'Nova chave',
-            edit: 'Editar chave'
+            criar: 'Nova chave',
+            editar: 'Editar chave',
         },
         emprestimo: {
-            create: 'Novo empréstimo',
-            edit: 'Editar empréstimo'
-        }
+            criar: 'Novo empréstimo',
+            editar: 'Editar empréstimo',
+        },
     };
 
-    const resourceDetailFields = {
+    let camposDosDetalhes = {
         funcionario: [
             ['Nome', 'nome'],
             ['E-mail', 'email'],
-            ['Cargo', 'cargo']
+            ['Cargo', 'cargo'],
         ],
         chave: [
             ['Identificação', 'nomeChave'],
             ['Localização', 'localizacao'],
-            ['Situação', 'status']
+            ['Situação', 'status'],
         ],
         emprestimo: [
             ['Funcionário', 'funcionario'],
             ['Chave', 'chave'],
             ['Retirada', 'retirada'],
             ['Devolução', 'devolucao'],
-            ['Situação', 'status']
-        ]
+            ['Situação', 'status'],
+        ],
     };
 
-    function setResourceForm(resource, button, isEditing) {
+    function preencherFormulario(recurso, botao, estaEditando) {
+        let formulario = $('[data-resource-form="' + recurso + '"]');
 
-        const form = $(`[data-resource-form="${resource}"]`);
-
-        if (!form.length) return;
-
-        form[0].reset();
-
-        form.attr(
-            'action',
-            isEditing
-                ? $(button).data('update-url')
-                : form.data('store-url')
-        );
-
-        const methodOverride = form.find('[data-method-override]');
-
-        if (methodOverride.length) {
-            methodOverride.val(isEditing ? 'PUT' : '');
+        if (!formulario.length) {
+            return;
         }
 
-        form.find('[data-edit-only] input, [data-edit-only] select')
-            .prop('disabled', !isEditing);
+        formulario[0].reset();
+        formulario.attr(
+            'action',
+            estaEditando
+                ? $(botao).data('update-url')
+                : formulario.data('store-url')
+        );
 
-        form.find('[data-edit-field]').each(function () {
+        let campoDoMetodo = formulario.find('[data-method-override]');
 
-            if (!isEditing) return;
+        if (campoDoMetodo.length) {
+            campoDoMetodo.val(estaEditando ? 'PUT' : '');
+        }
 
-            const field = $(this);
+        formulario
+            .find('[data-edit-only] input, [data-edit-only] select')
+            .prop('disabled', !estaEditando);
 
-            const datasetKey = field.attr('name')
-                .replace(/_([a-z])/g, function (_, letter) {
-                    return letter.toUpperCase();
-                });
+        formulario.find('[data-edit-field]').each(function () {
+            if (!estaEditando) {
+                return;
+            }
 
-            field.val($(button).data(datasetKey) ?? '');
+            let campo = $(this);
+            let nomeDoDado = campo.attr('name').replace(/_([a-z])/g, function (_, letra) {
+                return letra.toUpperCase();
+            });
 
+            let valorDoCampo = $(botao).data(nomeDoDado);
+
+            if (valorDoCampo === undefined || valorDoCampo === null) {
+                valorDoCampo = '';
+            }
+
+            campo.val(valorDoCampo);
         });
 
-        const title = $(`[data-resource-title="${resource}"]`);
+        let titulo = $('[data-resource-title="' + recurso + '"]');
 
-        if (title.length) {
-            title.text(
-                resourceTitles[resource][isEditing ? 'edit' : 'create']
-            );
+        if (titulo.length) {
+            titulo.text(titulosDosRecursos[recurso][estaEditando ? 'editar' : 'criar']);
         }
     }
 
-    $(document).on('click', function (event) {
+    function mostrarDetalhes(botao) {
+        let recurso = botao.data('view-resource');
+        let titulo = $('#modalDetalhesTitulo');
+        let detalhes = $('#detalhesRecurso');
 
-        const target = $(event.target);
-
-        const createButton = target.closest('[data-create-resource]');
-
-        if (createButton.length) {
-
-            setResourceForm(
-                createButton.data('create-resource'),
-                createButton[0],
-                false
-            );
+        if (!titulo.length || !detalhes.length) {
+            return;
         }
 
-        const viewButton = target.closest('[data-view-resource]');
+        titulo.text(botao.data('detail-title') || 'Detalhes do registro');
+        detalhes.empty();
 
-        if (viewButton.length) {
+        $.each(camposDosDetalhes[recurso] || [], function (indice, dadosDoCampo) {
+            let rotulo = dadosDoCampo[0];
+            let campo = dadosDoCampo[1];
+            let nomeDoDado = 'detail' + campo.charAt(0).toUpperCase() + campo.slice(1);
+            let termo = $('<dt>')
+                .addClass('col-sm-4 text-body-secondary')
+                .text(rotulo);
+            let descricao = $('<dd>')
+                .addClass('col-sm-8')
+                .text(botao.data(nomeDoDado) || '—');
 
-            const resource = viewButton.data('view-resource');
+            detalhes.append(termo, descricao);
+        });
+    }
 
-            const title = $('#modalDetalhesTitulo');
-            const details = $('#detalhesRecurso');
+    function obterMensagemDoErro(requisicao) {
+        let resposta = requisicao.responseJSON || {};
+        let primeiraMensagem = '';
 
-            if (title.length && details.length) {
+        if (resposta.errors) {
+            $.each(resposta.errors, function (campo, mensagens) {
+                if ($.isArray(mensagens)) {
+                    primeiraMensagem = mensagens[0] || '';
+                } else {
+                    primeiraMensagem = mensagens || '';
+                }
 
-                title.text(
-                    viewButton.data('detail-title') ||
-                    'Detalhes do registro'
-                );
+                return false;
+            });
+        }
 
-                details.empty();
+        return primeiraMensagem
+            || resposta.message
+            || resposta.msg_erro
+            || 'Não foi possível concluir a operação. Confira os dados e tente novamente.';
+    }
 
-                (resourceDetailFields[resource] || []).forEach(function ([label, key]) {
+    function obterMensagemDaPagina(resposta, classeDoAlerta) {
+        if (typeof resposta !== 'string') {
+            return '';
+        }
 
-                    const term = $('<dt>')
-                        .addClass('col-sm-4 text-body-secondary')
-                        .text(label);
+        let pagina = $('<div>').append($.parseHTML(resposta));
 
-                    const description = $('<dd>')
-                        .addClass('col-sm-8')
-                        .text(
-                            viewButton.data(
-                                'detail' +
-                                key.charAt(0).toUpperCase() +
-                                key.slice(1)
-                            ) || '—'
-                        );
+        return pagina.find('.alert-' + classeDoAlerta).first().text().trim();
+    }
 
-                    details.append(term, description);
+    function mostrarMensagem(icon, titulo, mensagem, aoFechar) {
+        if (window.Swal) {
+            Swal.fire({
+                icon: icon,
+                title: titulo,
+                text: mensagem,
+            }).then(function () {
+                if (aoFechar) {
+                    aoFechar();
+                }
+            });
 
+            return;
+        }
+
+        window.alert(mensagem);
+
+        if (aoFechar) {
+            aoFechar();
+        }
+    }
+
+    function enviarFormulario(formulario) {
+        let botoes = formulario.find('[type="submit"]');
+        let textosDosBotoes = botoes.map(function () {
+            return $(this).text();
+        }).get();
+
+        botoes.prop('disabled', true);
+
+        $.ajax({
+            type: 'POST',
+            url: formulario.attr('action'),
+            data: new FormData(formulario[0]),
+            processData: false,
+            contentType: false,
+            headers: {
+                Accept: 'application/json',
+            },
+            success: function (resposta) {
+                if (resposta && resposta.erro === 's') {
+                    mostrarMensagem(
+                        'error',
+                        'Erro',
+                        resposta.message || 'Não foi possível salvar as alterações.'
+                    );
+
+                    return;
+                }
+
+                let erroDaPagina = obterMensagemDaPagina(resposta, 'danger')
+                    || obterMensagemDaPagina(resposta, 'warning');
+
+                if (erroDaPagina) {
+                    mostrarMensagem('error', 'Erro', erroDaPagina);
+
+                    return;
+                }
+
+                let mensagem = (resposta && resposta.message)
+                    || obterMensagemDaPagina(resposta, 'success')
+                    || 'Alterações salvas com sucesso.';
+
+                mostrarMensagem('success', 'Sucesso', mensagem, function () {
+                    window.location.reload();
                 });
-            }
+            },
+            error: function (requisicao) {
+                let mensagemDaPagina = obterMensagemDaPagina(requisicao.responseText, 'danger')
+                    || obterMensagemDaPagina(requisicao.responseText, 'warning');
+
+                mostrarMensagem('error', 'Erro', mensagemDaPagina || obterMensagemDoErro(requisicao));
+            },
+            complete: function () {
+                botoes.each(function (indice) {
+                    $(this).prop('disabled', false).text(textosDosBotoes[indice]);
+                });
+                formulario.data('confirmado', false);
+            },
+        });
+    }
+
+    function confirmarExclusao(botao) {
+        let formulario = $(botao.data('delete-form'))[0];
+        let mensagem = botao.data('confirm-message') || 'Essa ação não poderá ser desfeita.';
+
+        if (!formulario) {
+            return;
         }
 
-        // Editar registro
-        const editButton = target.closest('[data-edit-resource]');
-
-        if (editButton.length) {
-
-            setResourceForm(
-                editButton.data('edit-resource'),
-                editButton[0],
-                true
-            );
-        }
-
-        const deleteButton = target.closest('[data-delete-form]');
-
-        if (deleteButton.length) {
-
-            const message = $('#mensagemConfirmacao');
-            const confirmButton = $('#confirmarExclusao');
-
-            if (message.length) {
-                message.text(
-                    deleteButton.data('confirm-message') ||
-                    'Deseja excluir este registro?'
-                );
+        if (!window.Swal) {
+            if (window.confirm(mensagem)) {
+                formulario.requestSubmit();
             }
 
-            if (confirmButton.length) {
-                confirmButton.data(
-                    'form-id',
-                    deleteButton.data('delete-form')
-                );
-            }
+            return;
         }
 
+        Swal.fire({
+            icon: 'warning',
+            title: 'Deseja excluir?',
+            text: mensagem,
+            showCancelButton: true,
+            confirmButtonText: 'Sim, excluir',
+            cancelButtonText: 'Cancelar',
+        }).then(function (resultado) {
+            if (resultado.isConfirmed) {
+                formulario.requestSubmit();
+            }
+        });
+    }
+
+    $(document).on('submit', '[data-api-form], [data-ajax-form]', function (evento) {
+        evento.preventDefault();
+
+        let formulario = $(this);
+        let mensagemDeConfirmacao = formulario.data('confirm-message');
+
+        if (mensagemDeConfirmacao && !formulario.data('confirmado')) {
+            if (!window.Swal) {
+                if (window.confirm(mensagemDeConfirmacao)) {
+                    formulario.data('confirmado', true);
+                    formulario[0].requestSubmit();
+                }
+
+                return;
+            }
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Deseja excluir?',
+                text: mensagemDeConfirmacao,
+                showCancelButton: true,
+                confirmButtonText: 'Sim, excluir',
+                cancelButtonText: 'Cancelar',
+            }).then(function (resultado) {
+                if (resultado.isConfirmed) {
+                    formulario.data('confirmado', true);
+                    formulario[0].requestSubmit();
+                }
+            });
+
+            return;
+        }
+
+        enviarFormulario(formulario);
     });
 
-    $('#confirmarExclusao').on('click', function () {
+    $(document).on('click', function (evento) {
+        let alvo = $(evento.target);
+        let botaoDeCriacao = alvo.closest('[data-create-resource]');
+        let botaoDeVisualizacao = alvo.closest('[data-view-resource]');
+        let botaoDeEdicao = alvo.closest('[data-edit-resource]');
+        let botaoDeExclusao = alvo.closest('[data-delete-form]');
 
-        const formId = $(this).data('form-id');
-
-        const form = formId ? $(formId) : $();
-
-        if (form.length && form[0] instanceof HTMLFormElement) {
-            form[0].requestSubmit();
+        if (botaoDeCriacao.length) {
+            preencherFormulario(botaoDeCriacao.data('create-resource'), botaoDeCriacao[0], false);
         }
 
+        if (botaoDeVisualizacao.length) {
+            mostrarDetalhes(botaoDeVisualizacao);
+        }
+
+        if (botaoDeEdicao.length) {
+            preencherFormulario(botaoDeEdicao.data('edit-resource'), botaoDeEdicao[0], true);
+        }
+
+        if (botaoDeExclusao.length) {
+            evento.preventDefault();
+            confirmarExclusao(botaoDeExclusao);
+        }
     });
 
     $('#profilePhotoInput').on('change', function () {
+        let formulario = $(this).closest('form')[0];
 
-        if (this.files && this.files.length) {
-            $(this).closest('form')[0]?.requestSubmit();
+        if (this.files && this.files.length && formulario) {
+            formulario.requestSubmit();
         }
-
     });
 
-    const modalId = $('[data-open-modal]').first().data('open-modal');
+    let modalAbertoPorErro = $('[data-open-modal]').first().data('open-modal');
 
-    if (modalId && window.bootstrap) {
+    if (modalAbertoPorErro && window.bootstrap) {
+        let elementoModal = $('#' + modalAbertoPorErro);
 
-        const modalElement = document.getElementById(modalId);
-
-        if (modalElement) {
-
-            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-
-            modal.show();
+        if (elementoModal.length) {
+            bootstrap.Modal.getOrCreateInstance(elementoModal[0]).show();
         }
     }
-
 });

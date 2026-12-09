@@ -4,31 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f9fa">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Administração | Controle de Chaves')</title>
     <link rel="icon" type="image/png" href="{{ asset('chave.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        .admin-sidebar {
-            --bs-offcanvas-width: 17rem;
-            width: 17rem;
-            min-height: 100vh;
-        }
-
-        .admin-brand-mark {
-            width: 2.5rem;
-            height: 2.5rem;
-        }
-
-        .admin-content {
-            min-width: 0;
-        }
-
-        .admin-stat-icon {
-            width: 2.75rem;
-            height: 2.75rem;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('painel.css') . '?v=' . filemtime(public_path('painel.css')) }}">
 </head>
 <body class="bg-body-tertiary">
     <div class="d-flex min-vh-100">
@@ -85,6 +66,7 @@
             <main class="container-fluid p-3 p-lg-4">
                 @if (session('status'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
                         {{ session('status') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
                     </div>
@@ -110,5 +92,9 @@
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="{{ asset('jquery-3.7.1.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('painel.js') . '?v=' . filemtime(public_path('painel.js')) }}"></script>
+    @vite('resources/js/cadastro_chave.js')
 </body>
 </html>

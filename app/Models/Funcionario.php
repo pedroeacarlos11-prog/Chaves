@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Funcionario extends Model
 {
@@ -20,6 +21,7 @@ class Funcionario extends Model
         'cpf',
         'data_de_nascimento',
         'usuario',
+        'imagem',
     ];
 
     protected function casts(): array
@@ -27,5 +29,10 @@ class Funcionario extends Model
         return [
             'senha' => 'hashed',
         ];
+    }
+
+    public function emprestimos(): HasMany
+    {
+        return $this->hasMany(Emprestimo::class);
     }
 }

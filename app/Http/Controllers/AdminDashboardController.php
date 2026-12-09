@@ -71,6 +71,6 @@ class AdminDashboardController extends Controller
             Storage::disk('public')->delete($previousImagePath);
         }
 
-        return back()->with('status', 'Dados do usuário atualizados.');
+        return redirect()->route('admin.dashboard')->with('status', 'Dados do usuário atualizados com sucesso.');
     }
 }

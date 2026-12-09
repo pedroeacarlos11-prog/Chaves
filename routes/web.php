@@ -74,3 +74,6 @@ Route::get('/admin/tabela_teste', [PainelFuncionarioController::class, 'tabela_t
     ->middleware('auth:admin')
     ->name('tabela_teste');
 Route::redirect('/tabela_teste', '/admin/tabela_teste');
+Route::get('/editar_funcionario/{id}', [FuncionarioController::class, 'editar_funcionario'])
+    ->middleware('auth:admin')
+    ->name('editar_funcionario');

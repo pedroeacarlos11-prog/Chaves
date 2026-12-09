@@ -1,86 +1,86 @@
-$(document).ready(function(){
+$(document).ready(function () {
+    let formulario = $('#form-funcionario');
+    let botaoCadastrar = $('#cadastrar');
+    let campoImagem = $('#imagem');
+    let tamanhoMaximoDaImagem = 10 * 1024 * 1024;
 
-    $('#cadastrar').click(function(){
+    formulario.on('submit', function (evento) {
+        evento.preventDefault();
 
-        if($('#nome').val() === '' || $('#email').val() === '' || $('#senha').val() === '' || $('#cpf').val() === ''|| $('#data_de_nascimento').val() === '' || $('#usuario').val() === '') {
-           
-            swal.fire({
-                icon: 'error',  
-                title: 'Erro',
-                text: 'Por favor, preencha todos os campos.',
+        let nome = $('#nome').val().trim();
+        let email = $('#email').val().trim();
+        let senha = $('#senha').val();
+        let cpf = $('#cpf').val().trim();
+        let dataDeNascimento = $('#data_de_nascimento').val();
+        let usuario = $('#usuario').val();
+        let arquivoImagem = campoImagem[0].files[0];
+
+        if (!nome || !email || !senha || !cpf || !dataDeNascimento || !usuario) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Confira os campos',
+                text: 'Preencha todos os campos obrigatórios.',
             });
-            return false;
+
+            return;
         }
 
-        let usuario = $('#usuario').val();
-        let email = $('#email').val();
+        if (arquivoImagem && arquivoImagem.size > tamanhoMaximoDaImagem) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Imagem muito grande',
+                text: 'Escolha uma imagem de até 10 MB.',
+            });
 
-         let file = $('#imagem')[0].files[0];
-            if (file && !file.size > 10000000) {
-                swal.fire({
-                    icon: 'error',
-                    title: 'Erro',
-                    text: 'O arquivo de imagem deve ter no máximo 10MB.',
-                });
-                return false;
-            }
+            return;
+        }
 
-            let formData = new FormData();
-            if (file) {
-                formData.append('imagem', file);
-            }
-            formData.append('nome', $('#nome').val());
-            formData.append('email', $('#email').val());
-            formData.append('senha', $('#senha').val());
-            formData.append('cpf', $('#cpf').val());
-            formData.append('data_de_nascimento', $('#data_de_nascimento').val());
-            formData.append('usuario', usuario);
-
+        botaoCadastrar.prop('disabled', true).text('Cadastrando...');
 
         $.ajax({
             type: 'POST',
-            url: '/api/salvar_funcionario',
-            data: formData,
+            url: formulario.attr('action'),
+            data: new FormData(this),
             processData: false,
             contentType: false,
-            success: function(response) {
-                console.log(response);
-                if(response.erro == 'n'){
-                    swal.fire({
-                        icon: 'success',
-                        title: 'Sucesso',
-                        text: response.message,
-                    });
-                }
-                else {
-                    swal.fire({
-                        icon: 'error',
-                        title: 'Erro',
-                        text: response.message,
-                    });
-                }
-                else {
-                    swal.fire({
-                        icon: 'error',
-                        title: 'Erro',
-                        text: response.message,
-                    });
-                }
-            },
-            error: function(xhr) {
-                const errors = xhr.responseJSON && xhr.responseJSON.errors;
-                const message = errors
-                    ? Object.values(errors).flat()[0]
-                    : 'Não foi possível cadastrar o funcionário.';
+            success: function (resposta) {
+                let cadastroRealizado = resposta.erro === 'n';
 
-                swal.fire({
-                    icon: 'error',
-                    title: 'Erro',
-                    text: message,
+                Swal.fire({
+                    icon: cadastroRealizado ? 'success' : 'error',
+                    title: cadastroRealizado ? 'Cadastro realizado' : 'Não foi possível cadastrar',
+                    text: resposta.message || 'Tente novamente.',
                 });
-            }
+            },
+            error: function (requisicao) {
+                let erros = requisicao.responseJSON && requisicao.responseJSON.errors;
+                let primeiraMensagem = '';
+
+                if (erros) {
+                    $.each(erros, function (campo, mensagens) {
+                        if ($.isArray(mensagens)) {
+                            primeiraMensagem = mensagens[0] || '';
+                        } else {
+                            primeiraMensagem = mensagens || '';
+                        }
+
+                        return false;
+                    });
+                }
+
+                let mensagem = primeiraMensagem
+                    || (requisicao.responseJSON && requisicao.responseJSON.message)
+                    || 'Não foi possível cadastrar o funcionário. Tente novamente.';
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro no cadastro',
+                    text: mensagem,
+                });
+            },
+            complete: function () {
+                botaoCadastrar.prop('disabled', false).text('Cadastrar funcionário');
+            },
         });
-
     });
-
 });

@@ -1,92 +1,85 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+@extends('admin.layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Login</title>
-    <link rel="icon" type="image/png" href="{{ asset('storage/login_vermelho.png') }}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
-    </script>
- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"
-        integrity="sha512-3j3VU6WC5rPQB4Ld1jnLV7Kd5xr+cq9avvhwqzbH/taCRNURoeEpoPBK9pDyeukwSxwRPJ8fDgvYXd6SkaZ2TA=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+@section('title', 'Cadastrar funcionário | Controle de Chaves')
 
-<style>
-   body {
-    min-height: 100vh;
-    background-image: url("{{ asset('storage/r.png') }}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}
-
-.login-card {
-    background-color: rgba(33, 37, 41, 0.92) !important;
-    backdrop-filter: blur(5px);
-}
-</style>
-
-    @extends('layout.principal')
-    @vite('resources/js/cadastro_funcionario.js')
-
-        
-</head>
-<body>
-    
-<h3 class="text-center text-white">Cadastro de Funcionario</h3>
-<div class="row mt-3 justify-content-center d-flex text-white">
-
-    <div class="col-6 row">
-        <div class="mb-3 col-6"> 
-            <label for="nome" class="form-label text-white">Nome</label>
-            <input type="text" class="form-control form-control-sm" id="nome">
-        </div>  
-        
-        <div class="mb-3 col-6">
-            <label for="email" class="form-label text-white">Email</label>
-            <input type="email" class="form-control form-control-sm " id="email">
+@section('content')
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <p class="small text-uppercase text-danger fw-semibold mb-2">Área restrita</p>
+            <h1 class="h3 mb-1">Cadastrar funcionário</h1>
+            <p class="text-body-secondary mb-0">Consulte um cadastro pelo ID ou preencha os dados para cadastrar um novo funcionário.</p>
         </div>
-
-        <div class="mb-3 col-6">
-            <label for="senha" class="form-label text-white">Senha</label>
-            <input type="text" class="form-control form-control-sm" id="senha">
-        </div>
-
-        <div class="mb-3 col-6">
-            <label for="cpf" class="form-label text-white">CPF</label>
-            <input type="text" class="form-control form-control-sm" id="cpf">
-        </div>
-
-        <div class="mb-3 col-6">
-            <label for="data de nascimento" class="form-label text-white">Data de Nascimento</label>
-            <input type="date" class="form-control form-control-sm" id="data_de_nascimento">
-        </div>
-
-        <div class="mb-3 col-6">
-            <label for="usuario" class="form-label text-white">Usuario</label>
-            <select class="form-select form-select-sm " id="usuario" name="usuario">
-                @foreach ($usuarios as $u)
-                    <option value="{{ $u['id'] }}">{{ $u['nome'] }}</option>
-                @endforeach
-            </select>
-
-            <div class="mb-3 col-6">
-                <label for="imagem" class="form-label">Imagem</label>
-                <input type="file" class="form-control form-control-sm" id="imagem" name="imagem">
-            </div>
-            
-            <button type="button" class="btn btn-primary btn-sm mt-2" id="cadastrar">Cadastrar</button>
-
+        <a class="btn btn-outline-secondary" href="{{ route('admin.dashboard') }}#funcionarios">Voltar ao painel</a>
     </div>
-</div>
-    
-</body>
-</html>
+
+    <section class="card border-0 shadow-sm admin-form-panel">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0">Dados do funcionário</h2>
+        </div>
+        <div class="card-body p-3 p-lg-4">
+            <form id="form-funcionario" method="POST" action="{{ route('legacy.funcionarios.store') }}" enctype="multipart/form-data" data-lookup-url="{{ route('legacy.funcionarios.show') }}" data-edit-url-prefix="{{ url('/editar_funcionario') }}">
+                @csrf
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="id_funcionario">ID do funcionário</label>
+                        <div class="input-group">
+                            <input class="form-control" id="id_funcionario" name="id_funcionario" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" aria-describedby="id-funcionario-ajuda">
+                            <button class="btn btn-outline-primary" id="buscar-funcionario" type="button">Buscar</button>
+                        </div>
+                        <div class="form-text" id="id-funcionario-ajuda">Digite o ID para carregar os dados de um funcionário já cadastrado.</div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="nome">Nome</label>
+                        <input class="form-control" id="nome" name="nome" maxlength="255" autocomplete="name" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="email">E-mail</label>
+                        <input class="form-control" id="email" name="email" type="email" maxlength="255" autocomplete="email" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="senha">Senha</label>
+                        <input class="form-control" id="senha" name="senha" type="password" minlength="8" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="cpf">CPF</label>
+                        <input class="form-control" id="cpf" name="cpf" maxlength="14" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="data_de_nascimento">Data de nascimento</label>
+                        <input class="form-control" id="data_de_nascimento" name="data_de_nascimento" type="date" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="usuario">Usuário vinculado</label>
+                        <select class="form-select" id="usuario" name="usuario" required>
+                            <option value="">Selecione um usuário</option>
+                            @foreach ($usuarios as $usuario)
+                                <option value="{{ $usuario->id }}">{{ $usuario->nome }} — {{ $usuario->email }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="imagem">Imagem (opcional)</label>
+                        <input class="form-control" id="imagem" name="imagem" type="file" accept="image/jpeg,image/png,image/webp">
+                    </div>
+                </div>
+
+                <div class="alert d-none mt-3 mb-0" id="mensagem-funcionario" role="status" aria-live="polite"></div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button class="btn btn-primary" id="cadastrar" type="submit">Cadastrar funcionário</button>
+                    <a class="btn btn-outline-secondary d-none" id="editar-funcionario" href="#">Editar cadastro encontrado</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    @vite('resources/js/cadastro_funcionario.js')
+@endsection

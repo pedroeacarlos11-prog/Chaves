@@ -99,6 +99,7 @@ class EmprestimoService
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $registro->logs()->delete();
             $registro->delete();
 
             if ($wasActive) {

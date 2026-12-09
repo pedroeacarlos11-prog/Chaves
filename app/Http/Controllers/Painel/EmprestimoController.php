@@ -8,6 +8,7 @@ use App\Services\EmprestimoService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -22,9 +23,19 @@ class EmprestimoController extends Controller
             'chave_id' => ['required', 'integer', 'exists:chave,id'],
             'data_retirada' => ['required', 'date'],
             'hora_retirada' => ['required', 'date_format:H:i'],
+            'imagem' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $emprestimoService->create($validated);
+        $arquivoImagem = $request->file('imagem');
+        unset($validated['imagem']);
+
+        $emprestimo = $emprestimoService->create($validated);
+
+        if ($arquivoImagem) {
+            $emprestimo->update([
+                'imagem' => $arquivoImagem->store('imagens/emprestimos', 'public'),
+            ]);
+        }
 
         return back()->with('status', 'Empréstimo registrado.');
     }
@@ -42,7 +53,12 @@ class EmprestimoController extends Controller
             'data_devolucao' => ['nullable', 'date', 'required_if:status,Devolvido'],
             'hora_devolucao' => ['nullable', 'date_format:H:i', 'required_if:status,Devolvido'],
             'status' => ['required', 'string', Rule::in(self::STATUSES)],
+            'imagem' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ]);
+
+        $arquivoImagem = $request->file('imagem');
+        $imagemAnterior = $emprestimo->imagem;
+        unset($validated['imagem']);
 
         if ($validated['status'] === 'Devolvido' && (! $validated['data_devolucao'] || ! $validated['hora_devolucao'])) {
             throw ValidationException::withMessages([
@@ -50,23 +66,35 @@ class EmprestimoController extends Controller
             ]);
         }
 
-        $emprestimoService->update($emprestimo, $validated);
+        $emprestimo = $emprestimoService->update($emprestimo, $validated);
 
-        return back()->with('status', 'Empréstimo atualizado.');
+        if ($arquivoImagem) {
+            $emprestimo->update([
+                'imagem' => $arquivoImagem->store('imagens/emprestimos', 'public'),
+            ]);
+
+            if ($imagemAnterior) {
+                Storage::disk('public')->delete($imagemAnterior);
+            }
+        }
+
+        return back()->with('status', 'Empréstimo atualizado com sucesso.');
     }
 
     public function destroy(Emprestimo $emprestimo, EmprestimoService $emprestimoService): RedirectResponse
     {
-        if ($emprestimo->logs()->exists()) {
-            return back()->with('error', 'Não é possível excluir um empréstimo com registros de histórico.');
-        }
+        $imagem = $emprestimo->imagem;
 
         try {
             $emprestimoService->delete($emprestimo);
         } catch (QueryException) {
-            return back()->with('error', 'Não é possível excluir um empréstimo vinculado a registros de histórico.');
+            return back()->with('error', 'Não foi possível excluir este empréstimo.');
         }
 
-        return back()->with('status', 'Empréstimo removido.');
+        if ($imagem) {
+            Storage::disk('public')->delete($imagem);
+        }
+
+        return back()->with('status', 'Empréstimo e histórico excluídos com sucesso.');
     }
 }

@@ -22,6 +22,7 @@ class Chave extends Model
         'nome_chave',
         'localizacao',
         'status',
+        'imagem',
     ];
 
     public function emprestimos(): HasMany

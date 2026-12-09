@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\TokenUsuario;
 use App\Models\Usuario;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -214,5 +216,29 @@ class UsuarioController extends Controller
         }
 
         return response()->json(['message' => 'Token não encontrado', 'erro' => 's'], 200);
+    }
+
+    public function deletar_usuario(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:usuario,id'],
+        ]);
+
+        $usuario = Usuario::query()->findOrFail($validated['id']);
+        $imagem = $usuario->imagem;
+        $usuario->delete();
+
+        if ($imagem) {
+            Storage::disk('public')->delete($imagem);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Usuário excluído com sucesso.',
+                'erro' => 'n',
+            ]);
+        }
+
+        return redirect()->route('admin.dashboard')->with('status', 'Usuário excluído com sucesso.');
     }
 }
